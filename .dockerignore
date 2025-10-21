@@ -1,0 +1,69 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+w9_data.db
+test_w9_data.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+temp_uploads/
+temp/
+tmp/
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+coverage.xml
+
+# MyPy
+.mypy_cache/
+
+# Documentation
+docs/
+*.md
+!README.md
+
+# Sample data
+sample_w9_forms/
+scripts/
+
+# Tests
+tests/
+

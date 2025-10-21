@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  # W9 Analyzer API
+  w9-analyzer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: w9-analyzer-api
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - DATABASE_URL=postgresql://w9user:w9password@postgres:5432/w9_analyzer
+      - REDIS_URL=redis://redis:6379
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - API_DEBUG=false
+      - LOG_LEVEL=INFO
+      - LOG_FILE=/app/logs/w9_analyzer.log
+    volumes:
+      - ./temp_uploads:/app/temp_uploads
+      - ./logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - w9-network
+
+  # PostgreSQL Database (optional - use for production)
+  postgres:
+    image: postgres:15-alpine
+    container_name: w9-analyzer-db
+    environment:
+      - POSTGRES_USER=w9user
+      - POSTGRES_PASSWORD=w9password
+      - POSTGRES_DB=w9_analyzer
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U w9user -d w9_analyzer"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - w9-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: w9-analyzer-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    networks:
+      - w9-network
+
+  # pgAdmin (optional - for database management)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: w9-analyzer-pgadmin
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@w9analyzer.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+      - PGADMIN_LISTEN_PORT=80
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    networks:
+      - w9-network
+
+volumes:
+  postgres-data:
+  pgadmin-data:
+  redis-data:
+
+networks:
+  w9-network:
+    driver: bridge
+
